@@ -1,0 +1,9 @@
+{
+  "name": "sephora-product-feed-connector",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Streaming OAuth2 REST connector for the Sephora v3 product catalog",
+  "main": "src/sephora-catalog-connector.js",
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test" }
+}
