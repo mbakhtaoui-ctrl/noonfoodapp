@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0B0B0B">
+  <link rel="icon" href="data:,">
+  <title>QWIC — Black Friday preview</title>
+  <style>
+    :root { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0b0b0b; background: #fff; --accent: #c6ff3d; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; cursor: pointer; }
+    a { color: inherit; text-decoration: none; }
+    button, .cta { transition: transform 160ms ease, background 160ms ease; }
+    button:hover, .cta:hover { transform: translateY(-2px); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    .toolbar :focus-visible, .site-header :focus-visible, .products :focus-visible { outline-color: #426000; }
+    [hidden] { display: none !important; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+    .toolbar { height: 40px; background: #f4f5f7; display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 12px; }
+    .toolbar-label { margin-right: 9px; color: #4a4e55; }
+    .state-button { border: 0; background: transparent; border-radius: 5px; padding: 5px 12px; min-height: 28px; color: #474b52; font-size: 12px; }
+    .state-button[aria-pressed="true"] { background: #0b0b0b; color: #fff; }
+    .site-header { height: 64px; padding: 0 56px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .logo { font-size: 24px; font-weight: 900; letter-spacing: 2px; }
+    .site-nav { display: flex; gap: 30px; font-size: 13px; font-weight: 600; }
+    .site-nav a { padding: 10px 0; }
+    .hero { background: #0b0b0b; color: #fff; padding: 56px; min-height: 420px; position: relative; overflow: hidden; }
+    .hero-inner { max-width: 1328px; margin: auto; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: center; }
+    .hero-copy { position: relative; z-index: 1; }
+    .eyebrow { color: var(--accent); font-size: 12px; letter-spacing: 3px; font-weight: 700; margin: 0 0 18px; text-transform: uppercase; }
+    h1 { font-size: 56px; line-height: 1.07; letter-spacing: -2px; font-weight: 800; margin: 0 0 20px; max-width: 650px; text-wrap: balance; }
+    .subline { font-size: 18px; line-height: 1.55; color: rgb(255 255 255 / 80%); margin: 0 0 28px; max-width: 510px; }
+    .countdown-label { font-size: 14px; margin: 0 0 10px; }
+    .countdown { display: flex; gap: 10px; width: max-content; }
+    .tile { width: 72px; height: 80px; background: #1a1a1a; border: 1px solid #2a2a2a; border-radius: 12px; display: flex; flex-direction: column; justify-content: center; align-items: center; flex-shrink: 0; }
+    .digit { font-size: 36px; line-height: 1.15; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+    .unit { font-size: 11px; margin-top: 5px; text-transform: uppercase; color: rgb(255 255 255 / 65%); }
+    .promo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; width: fit-content; max-width: 100%; margin-top: 24px; padding: 10px 18px; border: 2px dashed var(--accent); border-radius: 999px; font-size: 14px; }
+    .promo strong { letter-spacing: .5px; }
+    .copy-button { background: transparent; border: 0; border-left: 1px solid #555; color: var(--accent); padding: 3px 0 3px 12px; min-height: 28px; min-width: 92px; font-size: 12px; font-weight: 700; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+    .cta { display: inline-flex; height: 48px; align-items: center; justify-content: center; border-radius: 999px; padding: 0 28px; font-size: 16px; font-weight: 700; white-space: nowrap; }
+    .primary { color: #0b0b0b; background: var(--accent); border: 1.5px solid var(--accent); }
+    .secondary { color: #fff; background: transparent; border: 1.5px solid #fff; }
+    .art { position: relative; min-width: 0; align-self: stretch; display: flex; align-items: center; justify-content: center; isolation: isolate; }
+    .art::before { content: ""; position: absolute; z-index: -1; width: 100%; aspect-ratio: 1; background: radial-gradient(circle, rgb(198 255 61 / 20%) 0, rgb(198 255 61 / 6%) 42%, transparent 69%); }
+    .hero-bike { width: 115%; max-width: none; flex-shrink: 0; color: #fff; transform: rotate(-6deg); }
+    .offer-badge { position: absolute; top: 28px; right: 0; padding: 14px 20px; background: var(--accent); color: #0b0b0b; font-size: 25px; font-weight: 800; letter-spacing: -1px; border-radius: 8px; transform: rotate(10deg); box-shadow: 0 8px 30px #0005; }
+    .delivery { background: var(--accent); min-height: 44px; padding: 10px 20px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 14px; line-height: 24px; }
+    .ended { height: 120px; background: #f4f5f7; border: 1px dashed #73777d; display: grid; place-items: center; color: #4a4e55; text-align: center; padding: 20px; }
+    .products { padding: 44px 56px 56px; max-width: 1440px; margin: auto; scroll-margin-top: 24px; }
+    .section-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 24px; }
+    h2 { font-size: 28px; letter-spacing: -.8px; margin: 0; font-weight: 800; }
+    .collection-note { font-size: 12px; color: #595e64; }
+    .product-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .product-art { background: #f4f5f2; position: relative; border-radius: 12px; padding: 30px 20px 10px; }
+    .product-bike { width: 100%; height: auto; display: block; color: var(--bike-color, #333d36); }
+    .saving { position: absolute; top: 16px; left: 16px; background: #0b0b0b; color: #fff; border-radius: 999px; padding: 7px 11px; font-size: 12px; font-weight: 700; }
+    .product-name { font-size: 16px; margin: 18px 0 8px; font-weight: 700; }
+    .price { display: flex; gap: 10px; align-items: baseline; margin: 0; font-size: 16px; }
+    .price del { color: #666; font-size: 14px; }
+    .price strong { font-weight: 800; }
+    .entrance { animation: fade-up 400ms ease both; }
+    @keyframes fade-up { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @media (min-width: 768px) and (max-width: 1050px) {
+      .hero, .products { padding-left: 36px; padding-right: 36px; }
+      .site-header { padding: 0 36px; }
+      .hero-bike { width: 125%; }
+      .offer-badge { top: 8px; font-size: 20px; }
+      .site-nav { gap: 22px; }
+      .product-grid { gap: 16px; }
+    }
+    @media (max-width: 767px) {
+      .site-header { padding: 0 20px; gap: 12px; }
+      .site-nav { font-size: 10px; gap: 10px; white-space: nowrap; }
+      .logo { font-size: 24px; }
+      .hero { padding: 28px; }
+      .hero-inner { display: block; }
+      .art { display: none; }
+      h1 { font-size: 34px; letter-spacing: -1px; max-width: 360px; }
+      .eyebrow { font-size: 11px; letter-spacing: 2.5px; margin-bottom: 16px; }
+      .subline { margin-bottom: 24px; }
+      .countdown { gap: 10px; }
+      .tile { width: 72px; }
+      .promo { padding: 10px 14px; column-gap: 6px; font-size: 13px; }
+      .copy-button { min-width: 82px; padding-left: 8px; font-size: 11px; }
+      .actions { gap: 10px; }
+      .cta { padding: 0 22px; font-size: 14px; }
+      .delivery { font-size: 12px; }
+      .products { padding: 32px 28px 40px; }
+      h2 { font-size: 25px; }
+      .collection-note { display: none; }
+      .product-grid { grid-template-columns: 1fr; gap: 28px; }
+    }
+    @media (max-width: 359px) {
+      .hero { padding: 28px 20px; }
+      .countdown { gap: 6px; }
+      .tile { width: 64px; }
+      .site-header { padding: 0 12px; }
+      .site-nav { gap: 8px; font-size: 10px; white-space: normal; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      button:hover, .cta:hover { transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <div id="preview"></div>
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
+    <defs>
+      <symbol id="bike" viewBox="0 0 520 310">
+        <g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="112" cy="209" r="76"/><circle cx="408" cy="209" r="76"/>
+          <circle cx="112" cy="209" r="65" opacity=".28"/><circle cx="408" cy="209" r="65" opacity=".28"/>
+          <path d="M112 209 189 104 272 209H112L227 129H369L272 209 189 104M408 209 361 104 350 72 377 65"/>
+          <path d="m189 104-8-24m-23 0h48m153 19 14 29m-101 81 20 24h21m-41-24-18-22h-16"/>
+          <path d="m238 144 47 51 18-15-47-51Z" fill="currentColor" fill-opacity=".26"/>
+          <circle cx="272" cy="209" r="12"/>
+          <path d="M46 174a76 76 0 0 1 131-9m165-3a76 76 0 0 1 134 14M77 119h94m-81 0 12 23m306 67-14-62" opacity=".6"/>
+          <path d="M352 74h-16m37-9h16m-224 19h-11"/>
+        </g>
+      </symbol>
+    </defs>
+  </svg>
+  <script>
+    const CAMPAIGN = {
+      teaserStart: "2026-11-20T00:00:00+01:00",
+      saleStart: "2026-11-27T00:00:00+01:00",
+      saleEnd: "2026-11-30T23:59:59+01:00",
+      promoCode: "BLACKQWIC26",
+      deliveryCutoffLabel: "1 December",
+      demoMode: true,
+      demoSeconds: { live: 2 * 86400 + 14 * 3600 + 37 * 60 + 12, teaser: 5 * 86400 + 3 * 3600 + 12 * 60 },
+      copy: {
+        title: "QWIC — Black Friday preview", preview: "Preview state:", brand: "QWIC", navigation: "Main navigation",
+        states: { teaser: "Teaser", live: "Live", ended: "Ended" },
+        nav: ["E-bikes", "Accessories", "Test ride", "Stores"],
+        teaser: { eyebrow: "BLACK FRIDAY 2026", headline: "Black Friday is coming.", subline: "Our biggest deals of the year start Friday.", countdown: "Starts in", primary: "Get notified", badge: "SOON" },
+        live: { eyebrow: "BLACK FRIDAY · CYBER WEEK", headline: "Up to €400 off e-bikes", subline: "Plus 25% off all accessories. Until Monday 23:59.", countdown: "Ends in", primary: "Shop the deals", secondary: "Book a test ride", badge: "−€400" },
+        units: ["Days", "Hours", "Minutes", "Seconds"],
+        useCode: "Use code", copyCode: "Copy code", copied: "Copied ✓", copyFailed: "Copy unavailable — select and copy the code manually.",
+        deliveryBefore: "🎁 Order by", deliveryAfter: "for delivery before Sinterklaas",
+        ended: "Banner hidden — campaign ended", upcoming: "Banner hidden — campaign not started",
+        products: "Black Friday deals", collection: "More freedom. Less ordinary.", save: "Save",
+        summary: (days, hours) => `${days} ${days === 1 ? "day" : "days"} ${hours} ${hours === 1 ? "hour" : "hours"} left`
+      },
+      products: [
+        { name: "City e-bike", oldPrice: "€2.799", price: "€2.399", saving: "€400", color: "#38483c" },
+        { name: "Sport e-bike", oldPrice: "€3.299", price: "€2.949", saving: "€350", color: "#32383d" },
+        { name: "Compact e-bike", oldPrice: "€2.499", price: "€2.199", saving: "€300", color: "#796b59" }
+      ]
+    };
+    const copy = CAMPAIGN.copy;
+    const root = document.getElementById("preview");
+    const loadedAt = Date.now();
+    const demoTargets = Object.fromEntries(Object.entries(CAMPAIGN.demoSeconds).map(([state, seconds]) => [state, loadedAt + seconds * 1000]));
+    let state, forcedState, target = 0, lastAnnouncement = 0, copyTimer;
+    const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    const text = value => escapeHTML(value);
+    const bike = className => `<svg class="${className}" viewBox="0 0 520 310" aria-hidden="true" focusable="false"><use href="#bike"/></svg>`;
+    const scheduledState = now => now < Date.parse(CAMPAIGN.teaserStart) ? "upcoming" : now < Date.parse(CAMPAIGN.saleStart) ? "teaser" : now < Date.parse(CAMPAIGN.saleEnd) ? "live" : "ended";
+    const queryState = () => {
+      const value = new URLSearchParams(location.search).get("state");
+      return Object.hasOwn(copy.states, value) ? value : null;
+    };
+    const resolveState = () => forcedState || (CAMPAIGN.demoMode ? "live" : scheduledState(Date.now()));
+
+    function render() {
+      clearTimeout(copyTimer);
+      state = resolveState();
+      lastAnnouncement = 0;
+      target = CAMPAIGN.demoMode ? demoTargets[state] : Date.parse(state === "teaser" ? CAMPAIGN.saleStart : CAMPAIGN.saleEnd);
+      const content = copy[state];
+      const visible = state === "live" || state === "teaser";
+      document.title = copy.title;
+      root.innerHTML = `
+        <div class="toolbar" role="group" aria-label="${text(copy.preview)}">
+          <span class="toolbar-label">${text(copy.preview)}</span>
+          ${Object.entries(copy.states).map(([key, label]) => `<button type="button" class="state-button" data-state="${key}" aria-pressed="${state === key}">${text(label)}</button>`).join("")}
+        </div>
+        <header class="site-header">
+          <a class="logo" href="#" aria-label="${text(copy.brand)}">${text(copy.brand)}</a>
+          <nav class="site-nav" aria-label="${text(copy.navigation)}">${copy.nav.map(label => `<a href="#">${text(label)}</a>`).join("")}</nav>
+        </header>
+        <main>
+          ${visible ? `
+            <section class="hero" aria-labelledby="hero-title">
+              <div class="hero-inner">
+                <div class="hero-copy">
+                  <p class="eyebrow">${text(content.eyebrow)}</p>
+                  <h1 id="hero-title" class="entrance">${text(content.headline)}</h1>
+                  <p class="subline">${text(content.subline)}</p>
+                  <div class="entrance">
+                    <p class="countdown-label">${text(content.countdown)}</p>
+                    <div class="countdown" aria-live="off" role="group" aria-label="${text(content.countdown)}">
+                      ${copy.units.map((unit, index) => `<div class="tile"><span class="digit" id="digit-${index}">00</span><span class="unit">${text(unit)}</span></div>`).join("")}
+                    </div>
+                  </div>
+                  <p id="countdown-summary" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+                  ${state === "live" ? `<div class="promo"><span>${text(copy.useCode)} <strong id="promo-code">${text(CAMPAIGN.promoCode)}</strong></span><button type="button" class="copy-button" id="copy-code">${text(copy.copyCode)}</button></div>` : ""}
+                  <div class="actions">
+                    ${state === "live" ? `<a class="cta primary" href="#deals">${text(content.primary)}</a><a class="cta secondary" href="#">${text(content.secondary)}</a>` : `<a class="cta primary" href="#">${text(content.primary)}</a>`}
+                  </div>
+                </div>
+                <div class="art" aria-hidden="true">${bike("hero-bike")}<span class="offer-badge">${text(content.badge)}</span></div>
+              </div>
+            </section>
+            <div class="delivery"><span>${text(copy.deliveryBefore)} <strong>${text(CAMPAIGN.deliveryCutoffLabel)}</strong> ${text(copy.deliveryAfter)}</span></div>
+          ` : `<div class="ended"><span>${text(state === "ended" ? copy.ended : copy.upcoming)}</span></div>`}
+          <section class="products" id="deals" aria-labelledby="deals-title">
+            <div class="section-heading"><h2 id="deals-title">${text(copy.products)}</h2><span class="collection-note">${text(copy.collection)}</span></div>
+            <div class="product-grid">
+              ${CAMPAIGN.products.map(product => `<article>
+                <div class="product-art" style="--bike-color:${text(product.color)}"><span class="saving">${text(copy.save)} ${text(product.saving)}</span>${bike("product-bike")}</div>
+                <h3 class="product-name">${text(product.name)}</h3>
+                <p class="price"><del>${text(product.oldPrice)}</del><strong>${text(product.price)}</strong></p>
+              </article>`).join("")}
+            </div>
+          </section>
+        </main>
+        <p id="copy-status" class="sr-only" aria-live="polite" aria-atomic="true"></p>`;
+      tick();
+    }
+
+    function tick() {
+      if (!forcedState && !CAMPAIGN.demoMode && state !== scheduledState(Date.now())) {
+        render();
+        return;
+      }
+      if (state !== "teaser" && state !== "live") return;
+      const remaining = Math.max(0, Math.ceil((target - Date.now()) / 1000));
+      const values = [Math.floor(remaining / 86400), Math.floor(remaining / 3600) % 24, Math.floor(remaining / 60) % 60, remaining % 60];
+      values.forEach((value, index) => { document.getElementById(`digit-${index}`).textContent = String(value).padStart(2, "0"); });
+      if (!lastAnnouncement || Date.now() - lastAnnouncement >= 60000) {
+        document.getElementById("countdown-summary").textContent = `${copy[state].countdown}: ${copy.summary(values[0], values[1])}`;
+        lastAnnouncement = Date.now();
+      }
+    }
+
+    // The fallback also supports opening this page directly from a file URL.
+    async function copyPromo(button) {
+      const code = CAMPAIGN.promoCode;
+      let succeeded = false;
+      if (navigator.clipboard && window.isSecureContext) {
+        try { await navigator.clipboard.writeText(code); succeeded = true; } catch { /* Try local clipboard fallback. */ }
+      }
+      if (!succeeded) {
+        const field = document.createElement("textarea");
+        field.value = code;
+        field.setAttribute("aria-hidden", "true");
+        field.style.cssText = "position:fixed;left:-9999px;top:0";
+        document.body.append(field);
+        field.select();
+        try { succeeded = document.execCommand("copy"); } catch { succeeded = false; }
+        field.remove();
+        if (button.isConnected) button.focus({ preventScroll: true });
+      }
+      if (!button.isConnected) return;
+      clearTimeout(copyTimer);
+      button.textContent = succeeded ? copy.copied : copy.copyCode;
+      document.getElementById("copy-status").textContent = succeeded ? copy.copied : copy.copyFailed;
+      copyTimer = setTimeout(() => {
+        if (!button.isConnected) return;
+        button.textContent = copy.copyCode;
+        document.getElementById("copy-status").textContent = "";
+      }, 2000);
+    }
+
+    root.addEventListener("click", event => {
+      const stateButton = event.target.closest("[data-state]");
+      if (stateButton) {
+        forcedState = stateButton.dataset.state;
+        const url = new URL(location.href);
+        url.searchParams.set("state", forcedState);
+        // Some browsers restrict history updates for local files; the preview still switches.
+        try { history.pushState(null, "", url); } catch { /* Keep the local demo interactive. */ }
+        render();
+        root.querySelector(`[data-state="${forcedState}"]`).focus({ preventScroll: true });
+      }
+      const copyButton = event.target.closest("#copy-code");
+      if (copyButton) void copyPromo(copyButton);
+    });
+    window.addEventListener("popstate", () => { forcedState = queryState(); render(); });
+    forcedState = queryState();
+    render();
+    setInterval(tick, 1000);
+  </script>
+</body>
+</html>
