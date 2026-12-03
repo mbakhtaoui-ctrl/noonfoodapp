@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SNCF Connect – Christmas Sales Performance Dashboard</title>
+<style>
+  :root {
+    --bg: #f4f5f8;
+    --card: #ffffff;
+    --text: #1b1f3b;
+    --muted: #6b7088;
+    --primary: #0c131f;
+    --accent: #c1002a;      /* festive red */
+    --green: #0b8a4e;       /* festive green */
+    --gold: #e6a100;
+    --border: #e3e5ee;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+  }
+  header {
+    background: linear-gradient(120deg, var(--primary) 0%, #2a1030 60%, var(--accent) 100%);
+    color: #fff;
+    padding: 20px 32px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.5rem; }
+  header p { margin: 4px 0 0; opacity: .85; font-size: .9rem; }
+  .status { display: flex; align-items: center; gap: 16px; font-size: .85rem; flex-wrap: wrap; }
+  .live {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,.15); padding: 6px 12px; border-radius: 20px; font-weight: 600;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: #3ddc84; animation: pulse 1.5s infinite; }
+  .live.paused .dot { background: #ccc; animation: none; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(61,220,132,.7)} 70%{box-shadow:0 0 0 8px rgba(61,220,132,0)} 100%{box-shadow:0 0 0 0 rgba(61,220,132,0)} }
+  button, select {
+    font: inherit; border: 1px solid rgba(255,255,255,.4); background: rgba(255,255,255,.1);
+    color: #fff; padding: 6px 12px; border-radius: 6px; cursor: pointer;
+  }
+  select option { color: #000; }
+  main { padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 18px 20px; box-shadow: 0 1px 3px rgba(0,0,0,.04);
+  }
+  .kpi .label { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; }
+  .kpi .value { font-size: 2rem; font-weight: 700; margin: 8px 0 4px; transition: color .4s; }
+  .kpi .value.flash { color: var(--green); }
+  .kpi .delta { font-size: .85rem; font-weight: 600; }
+  .up { color: var(--green); } .down { color: var(--accent); }
+  .kpi canvas { width: 100%; height: 40px; margin-top: 10px; display: block; }
+  .kpi.sales { border-top: 4px solid var(--green); }
+  .kpi.ctr { border-top: 4px solid var(--gold); }
+  .kpi.spend { border-top: 4px solid var(--accent); }
+  .kpi.roas { border-top: 4px solid var(--primary); }
+  .grid2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-top: 16px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } main, header { padding: 16px; } }
+  h2 { font-size: 1rem; margin: 0 0 12px; }
+  .legend { display: flex; gap: 16px; font-size: .8rem; color: var(--muted); margin-bottom: 8px; }
+  .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: var(--c); }
+  #trend { width: 100%; height: 280px; display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th, td { text-align: right; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: .75rem; text-transform: uppercase; }
+  .budget-bar { height: 10px; background: var(--border); border-radius: 5px; overflow: hidden; margin: 8px 0 4px; }
+  .budget-bar > div { height: 100%; background: linear-gradient(90deg, var(--green), var(--gold), var(--accent)); transition: width .6s; }
+  .small { font-size: .8rem; color: var(--muted); }
+  .feed { list-style: none; padding: 0; margin: 0; max-height: 230px; overflow-y: auto; font-size: .85rem; }
+  .feed li { padding: 6px 0; border-bottom: 1px dashed var(--border); display: flex; justify-content: space-between; }
+  footer { text-align: center; color: var(--muted); font-size: .75rem; padding: 16px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>🎄 SNCF Connect – Christmas Sales Performance</h1>
+    <p>Advertiser view · Xmas campaign · All figures in EUR (€)</p>
+  </div>
+  <div class="status">
+    <span class="live" id="liveBadge"><span class="dot"></span><span id="liveText">LIVE</span></span>
+    <label>Refresh
+      <select id="interval" aria-label="Refresh interval">
+        <option value="5">5 s</option>
+        <option value="10" selected>10 s</option>
+        <option value="15">15 s</option>
+        <option value="29">29 s</option>
+      </select>
+    </label>
+    <button id="toggle" type="button">Pause</button>
+    <button id="refreshNow" type="button">Refresh now</button>
+    <span>Last update: <strong id="lastUpdate">–</strong></span>
+    <span>Next in: <strong id="countdown">–</strong></span>
+  </div>
+</header>
+
+<main>
+  <section class="kpis" aria-label="Key performance indicators">
+    <div class="card kpi sales">
+      <div class="label">Sales (revenue)</div>
+      <div class="value" id="kpiSales">–</div>
+      <div class="delta" id="kpiSalesDelta">&nbsp;</div>
+      <canvas id="sparkSales"></canvas>
+    </div>
+    <div class="card kpi ctr">
+      <div class="label">CTR (click-through rate)</div>
+      <div class="value" id="kpiCtr">–</div>
+      <div class="delta" id="kpiCtrDelta">&nbsp;</div>
+      <canvas id="sparkCtr"></canvas>
+    </div>
+    <div class="card kpi spend">
+      <div class="label">Spend</div>
+      <div class="value" id="kpiSpend">–</div>
+      <div class="delta" id="kpiSpendDelta">&nbsp;</div>
+      <canvas id="sparkSpend"></canvas>
+    </div>
+    <div class="card kpi roas">
+      <div class="label">ROAS (Sales / Spend)</div>
+      <div class="value" id="kpiRoas">–</div>
+      <div class="delta" id="kpiRoasDelta">&nbsp;</div>
+      <canvas id="sparkRoas"></canvas>
+    </div>
+  </section>
+
+  <section class="grid2">
+    <div class="card">
+      <h2>Real-time trend – Sales vs Spend (€)</h2>
+      <div class="legend"><span style="--c:#0b8a4e">Sales</span><span style="--c:#c1002a">Spend</span></div>
+      <canvas id="trend"></canvas>
+    </div>
+    <div class="card">
+      <h2>Campaign budget</h2>
+      <div class="small">Spent <strong id="budgetSpent">–</strong> of <strong id="budgetTotal">–</strong></div>
+      <div class="budget-bar"><div id="budgetFill" style="width:0%"></div></div>
+      <div class="small" id="budgetPct">–</div>
+      <h2 style="margin-top:20px">Live sales feed</h2>
+      <ul class="feed" id="feed"></ul>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Performance by campaign</h2>
+    <table>
+      <thead>
+        <tr><th>Campaign</th><th>Impressions</th><th>Clicks</th><th>CTR</th><th>Spend</th><th>Sales</th><th>ROAS</th></tr>
+      </thead>
+      <tbody id="campaignRows"></tbody>
+    </table>
+  </section>
+</main>
+
+<footer>
+  Data refreshes automatically every few seconds (always under 30 s). Currency: EUR (€). Demo data is simulated –
+  replace <code>fetchMetrics()</code> with the live reporting API endpoint.
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Config ---------- */
+  var MAX_REFRESH_SECONDS = 29;           // requirement: refresh in under 30 s
+  var BUDGET_EUR = 250000;
+  var HISTORY_POINTS = 30;
+
+  var eur = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
+  var eur2 = new Intl.NumberFormat("fr-FR", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var num = new Intl.NumberFormat("fr-FR");
+  var pct = new Intl.NumberFormat("fr-FR", { style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var timeFmt = new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+  /* ---------- Simulated data source ---------- */
+  var campaigns = [
+    { name: "Xmas – Paris ⇄ Lyon TGV INOUI", impressions: 820000, clicks: 24600, spend: 31200, sales: 148000 },
+    { name: "Xmas – OUIGO Low-cost Getaways", impressions: 1150000, clicks: 29900, spend: 27800, sales: 112500 },
+    { name: "Xmas – Ski Alps Weekends", impressions: 540000, clicks: 18900, spend: 22400, sales: 96300 },
+    { name: "Xmas – Family Carte Avantage", impressions: 690000, clicks: 15870, spend: 18100, sales: 71900 },
+    { name: "Xmas – Eurostar & Europe", impressions: 410000, clicks: 11070, spend: 14600, sales: 63800 }
+  ];
+  var cities = ["Paris", "Lyon", "Marseille", "Bordeaux", "Lille", "Nantes", "Strasbourg", "Toulouse", "Nice", "Bourg-Saint-Maurice"];
+
+  function rand(min, max) { return min + Math.random() * (max - min); }
+
+  /**
+   * Returns a Promise of the latest metrics. Replace the body with a real API call, e.g.
+   *   return fetch("/api/advertiser/xmas/performance").then(function (r) { return r.json(); });
+   */
+  function fetchMetrics() {
+    var newOrders = [];
+    campaigns.forEach(function (c) {
+      var imp = Math.round(rand(800, 4000));
+      var ctr = rand(0.02, 0.036);
+      var clicks = Math.round(imp * ctr);
+      var cpc = rand(1.0, 1.4);
+      var spend = clicks * cpc;
+      var orders = Math.round(clicks * rand(0.03, 0.08));
+      var sales = 0;
+      for (var i = 0; i < orders; i++) {
+        var basket = rand(29, 189);
+        sales += basket;
+        newOrders.push({ campaign: c.name, amount: basket, city: cities[Math.floor(Math.random() * cities.length)] });
+      }
+      c.impressions += imp; c.clicks += clicks; c.spend += spend; c.sales += sales;
+    });
+    var totals = campaigns.reduce(function (t, c) {
+      t.impressions += c.impressions; t.clicks += c.clicks; t.spend += c.spend; t.sales += c.sales; return t;
+    }, { impressions: 0, clicks: 0, spend: 0, sales: 0 });
+    return Promise.resolve({ timestamp: new Date(), totals: totals, campaigns: campaigns, newOrders: newOrders });
+  }
+
+  /* ---------- State ---------- */
+  var history = { sales: [], ctr: [], spend: [], roas: [] };
+  var prev = null;
+  var timer = null, countdownTimer = null, nextAt = 0, paused = false;
+
+  function $(id) { return document.getElementById(id); }
+
+  function push(arr, v) { arr.push(v); if (arr.length > HISTORY_POINTS) arr.shift(); }
+
+  function setDelta(el, cur, old, fmt) {
+    if (old == null) { el.innerHTML = "&nbsp;"; return; }
+    var d = cur - old;
+    var cls = d >= 0 ? "up" : "down";
+    el.className = "delta " + cls;
+    el.textContent = (d >= 0 ? "▲ +" : "▼ ") + fmt(d) + " since last refresh";
+  }
+
+  function flash(el) { el.classList.add("flash"); setTimeout(function () { el.classList.remove("flash"); }, 600); }
+
+  /* ---------- Charts (vanilla canvas, no dependencies) ---------- */
+  function prepCanvas(canvas) {
+    var dpr = window.devicePixelRatio || 1;
+    var w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    var ctx = canvas.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function line(ctx, data, w, h, pad, min, max, color, fill) {
+    if (data.length < 2) return;
+    var range = (max - min) || 1;
+    ctx.beginPath();
+    data.forEach(function (v, i) {
+      var x = pad.l + (i / (HISTORY_POINTS - 1)) * (w - pad.l - pad.r);
+      var y = pad.t + (1 - (v - min) / range) * (h - pad.t - pad.b);
+      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    });
+    ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke();
+    if (fill) {
+      var lastX = pad.l + ((data.length - 1) / (HISTORY_POINTS - 1)) * (w - pad.l - pad.r);
+      ctx.lineTo(lastX, h - pad.b); ctx.lineTo(pad.l, h - pad.b); ctx.closePath();
+      ctx.globalAlpha = 0.12; ctx.fillStyle = color; ctx.fill(); ctx.globalAlpha = 1;
+    }
+  }
+
+  function sparkline(canvas, data, color) {
+    var c = prepCanvas(canvas);
+    var min = Math.min.apply(null, data), max = Math.max.apply(null, data);
+    line(c.ctx, data, c.w, c.h, { l: 2, r: 2, t: 4, b: 4 }, min, max, color, true);
+  }
+
+  function trendChart() {
+    var c = prepCanvas($("trend")), ctx = c.ctx;
+    var pad = { l: 80, r: 12, t: 10, b: 24 };
+    var all = history.sales.concat(history.spend);
+    if (!all.length) return;
+    var min = 0, max = Math.max.apply(null, all) * 1.05;
+    ctx.font = "11px Segoe UI, sans-serif"; ctx.fillStyle = "#6b7088"; ctx.strokeStyle = "#e3e5ee"; ctx.lineWidth = 1;
+    for (var i = 0; i <= 4; i++) {
+      var v = min + (max - min) * i / 4;
+      var y = pad.t + (1 - i / 4) * (c.h - pad.t - pad.b);
+      ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(c.w - pad.r, y); ctx.stroke();
+      ctx.textAlign = "right"; ctx.fillText(eur.format(v), pad.l - 6, y + 4);
+    }
+    ctx.textAlign = "left"; ctx.fillText("Last " + history.sales.length + " refreshes", pad.l, c.h - 6);
+    line(ctx, history.sales, c.w, c.h, pad, min, max, "#0b8a4e", true);
+    line(ctx, history.spend, c.w, c.h, pad, min, max, "#c1002a", true);
+  }
+
+  function drawAll() {
+    sparkline($("sparkSales"), history.sales, "#0b8a4e");
+    sparkline($("sparkCtr"), history.ctr, "#e6a100");
+    sparkline($("sparkSpend"), history.spend, "#c1002a");
+    sparkline($("sparkRoas"), history.roas, "#0c131f");
+    trendChart();
+  }
+
+  /* ---------- Rendering ---------- */
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, function (ch) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
+    });
+  }
+
+  function render(data) {
+    var t = data.totals;
+    var ctr = t.impressions ? t.clicks / t.impressions : 0;
+    var roas = t.spend ? t.sales / t.spend : 0;
+    var cur = { sales: t.sales, ctr: ctr, spend: t.spend, roas: roas };
+
+    $("kpiSales").textContent = eur.format(t.sales);
+    $("kpiCtr").textContent = pct.format(ctr);
+    $("kpiSpend").textContent = eur.format(t.spend);
+    $("kpiRoas").textContent = roas.toFixed(2).replace(".", ",") + " ×";
+    ["kpiSales", "kpiCtr", "kpiSpend", "kpiRoas"].forEach(function (id) { flash($(id)); });
+
+    setDelta($("kpiSalesDelta"), cur.sales, prev && prev.sales, function (d) { return eur.format(Math.abs(d)); });
+    setDelta($("kpiCtrDelta"), cur.ctr * 100, prev && prev.ctr * 100, function (d) { return Math.abs(d).toFixed(3).replace(".", ",") + " pt"; });
+    setDelta($("kpiSpendDelta"), cur.spend, prev && prev.spend, function (d) { return eur.format(Math.abs(d)); });
+    setDelta($("kpiRoasDelta"), cur.roas, prev && prev.roas, function (d) { return Math.abs(d).toFixed(3).replace(".", ","); });
+    prev = cur;
+
+    push(history.sales, cur.sales); push(history.ctr, cur.ctr);
+    push(history.spend, cur.spend); push(history.roas, cur.roas);
+    drawAll();
+
+    // Budget
+    var used = Math.min(t.spend / BUDGET_EUR, 1);
+    $("budgetSpent").textContent = eur.format(t.spend);
+    $("budgetTotal").textContent = eur.format(BUDGET_EUR);
+    $("budgetFill").style.width = (used * 100).toFixed(1) + "%";
+    $("budgetPct").textContent = pct.format(used) + " used · " + eur.format(Math.max(BUDGET_EUR - t.spend, 0)) + " remaining";
+
+    // Campaign table
+    $("campaignRows").innerHTML = data.campaigns.map(function (c) {
+      return "<tr><td>" + escapeHtml(c.name) + "</td><td>" + num.format(c.impressions) + "</td><td>" +
+        num.format(c.clicks) + "</td><td>" + pct.format(c.clicks / c.impressions) + "</td><td>" +
+        eur.format(c.spend) + "</td><td>" + eur.format(c.sales) + "</td><td>" +
+        (c.sales / c.spend).toFixed(2).replace(".", ",") + " ×</td></tr>";
+    }).join("");
+
+    // Live feed
+    var feed = $("feed"), time = timeFmt.format(data.timestamp);
+    data.newOrders.slice(-8).forEach(function (o) {
+      var li = document.createElement("li");
+      li.innerHTML = "<span>" + time + " · " + escapeHtml(o.city) + "</span><strong class='up'>+" + eur2.format(o.amount) + "</strong>";
+      li.title = o.campaign;
+      feed.insertBefore(li, feed.firstChild);
+    });
+    while (feed.children.length > 40) feed.removeChild(feed.lastChild);
+
+    $("lastUpdate").textContent = timeFmt.format(data.timestamp);
+  }
+
+  /* ---------- Refresh loop (< 30 s guaranteed) ---------- */
+  function intervalSeconds() {
+    var s = parseInt($("interval").value, 10);
+    return Math.min(isNaN(s) ? 10 : s, MAX_REFRESH_SECONDS);
+  }
+
+  function refresh() {
+    return fetchMetrics().then(render).catch(function (err) {
+      $("liveText").textContent = "ERROR – retrying";
+      console.error(err);
+    });
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (paused) return;
+    var ms = intervalSeconds() * 1000;
+    nextAt = Date.now() + ms;
+    timer = setTimeout(function () { refresh().then(schedule); }, ms);
+  }
+
+  function tick() {
+    $("countdown").textContent = paused ? "paused" : Math.max(0, Math.ceil((nextAt - Date.now()) / 1000)) + " s";
+  }
+
+  $("interval").addEventListener("change", schedule);
+  $("refreshNow").addEventListener("click", function () { refresh().then(schedule); });
+  $("toggle").addEventListener("click", function () {
+    paused = !paused;
+    this.textContent = paused ? "Resume" : "Pause";
+    $("liveBadge").classList.toggle("paused", paused);
+    $("liveText").textContent = paused ? "PAUSED" : "LIVE";
+    if (!paused) refresh().then(schedule); else clearTimeout(timer);
+  });
+  window.addEventListener("resize", drawAll);
+
+  countdownTimer = setInterval(tick, 500);
+  refresh().then(schedule);
+})();
+</script>
+</body>
+</html>
